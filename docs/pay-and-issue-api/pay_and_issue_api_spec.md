@@ -1,3 +1,5 @@
+INTERNAL ONLY: DO NOT DISTRIBUTE EXTERNALLY
+
 # Starr Pay and Issue API
 
 > Restructured: Overview, then Success Path details, then Failure Path overview and details, then Reference.
@@ -65,7 +67,7 @@ Prevents a retry (after a timeout or network error) from charging the card or is
 
 | Item | Rule |
 |---|---|
-| Key generation | The client generates a unique `Idempotency-Key` per payment attempt (UUID recommended) and sends it on every request, including retries. The server does not generate keys. |
+| Key generation | The client generates a unique `Idempotency-Key` per payment attempt (UUID) and sends it on every request, including retries. The server does not generate keys. |
 | Format | 1 to 64 characters, `[A-Za-z0-9_-]`. Otherwise `400 IDEMPOTENCY_KEY_INVALID`. |
 | Required | Missing header returns `400 IDEMPOTENCY_KEY_REQUIRED`. |
 | Example | `7c9e6679-7425-40de-944b-e07fc1f90ae7` |
@@ -310,7 +312,7 @@ Invalid provider key, HTTP 401:
 
 ## 4.2 After authorization (Part 2)
 
-**E. Issue fails after authorization.** This should be rare, since validation already passed. Causes are a race, a rule or rate change between calls, or a Starr system error. Solartis voids the authorization and returns `422 POLICY_ISSUE_FAILED` (rule) or `502 POLICY_ISSUE_UNAVAILABLE` (system), with `PaymentStatus: VOIDED`. Starr must distinguish rule rejections from system errors. **[OPEN]**
+**E. Issue fails after authorization.** This is rare, since validation already passed. Causes are a race, a rule or rate change between calls, or a Starr system error. Solartis voids the authorization and returns `422 POLICY_ISSUE_FAILED` (rule) or `502 POLICY_ISSUE_UNAVAILABLE` (system), with `PaymentStatus: VOIDED`. Starr must distinguish rule rejections from system errors. **[OPEN]**
 
 **F. Capture fails after issuance.** Solartis calls Starr Cancel Policy (flat cancel) and voids the authorization. It returns `500 PAYMENT_CAPTURE_FAILED`.
 
