@@ -11,6 +11,7 @@ INTERNAL ONLY: DO NOT DISTRIBUTE EXTERNALLY
 # 1. Overview
 
 ## 1.1 Base URLs
+
 | Environment | URL |
 |---|---|
 | UAT | https://StarrInsureApiUat.com |
@@ -28,6 +29,7 @@ All three endpoints take payment and issue a policy using one shared flow. They 
 | `POST /travel/v1/policy/annual/issue` | Providers who do not use Starr rating (annual) | `POST travel/v2/plan/{planCode:int}/annual/validate` | Issue Annual |
 
 **Common headers (all endpoints)**
+
 | Header | Value |
 |---|---|
 | `Accept` | `application/json` |
@@ -76,6 +78,7 @@ Prevents a retry (after a timeout or network error) from charging the card or is
 | Processing | Authorization, issuance and capture run as one saga under the key, with compensating actions on failure. A replay never issues a second policy or `BatchNumber`. Concurrent requests with the same key are serialized (unique constraint on provider + endpoint + key). |
 
 **Server behavior**
+
 | Situation | Response |
 |---|---|
 | First request with this key | Process normally. Store the key and a hash of the request body. |
@@ -107,6 +110,7 @@ Solartis calls a Starr Validate endpoint before any card contact. The endpoints 
 Details: **[LINK]** Starr Validate API document.
 
 **Starr behavior**
+
 | Outcome | Saved in Starr? | Starr response |
 |---|---|---|
 | Field or model validation fails (missing field, bad format) | No | `400` with errors |
@@ -118,6 +122,7 @@ Details: **[LINK]** Starr Validate API document.
 **Quote validate:** checks the quote exists and belongs to the calling Provider, is not expired, is not already issued, and passes underwriting. A decline marks the existing Risk declined.
 
 **How Solartis maps Starr's result**
+
 | Starr result | Solartis response |
 |---|---|
 | Invalid provider key | `401 INVALID_API_KEY` |
@@ -133,6 +138,7 @@ Starr must return a machine-readable type or code for each case. A bare `400` is
 **Premium Match check:** Starr's Validate response must include the calculated premium. Solartis compares it with `Amount`. A difference returns `422 AMOUNT_MISMATCH` before any card contact. **[OPEN]**
 
 ## 2.3 Authorize, Issue and Capture
+
 | Step | Action | Notes |
 |---|---|---|
 | Authorize | Chase hold for `Amount` | Hold only. A decline returns `402 PAYMENT_DECLINED`. |
@@ -239,6 +245,7 @@ The Annual response uses a `Policies` array instead of `PrimaryTravelerInformati
 ![Failure path part 2](failure_part2_v2.png)
 
 ## 3.3 Summary
+
 | # | Scenario | HTTP | Code | PaymentStatus | PolicyStatus |
 |---|---|---|---|---|---|
 | A | Idempotency header missing or invalid | 400 | `IDEMPOTENCY_KEY_REQUIRED` / `IDEMPOTENCY_KEY_INVALID` | NOT_CHARGED | NOT_ISSUED |
@@ -352,6 +359,7 @@ These need decisions before sign-off. **[OPEN]**
 # 5. Reference
 
 ## 5.1 Response fields (every success and failure response)
+
 | Field | Description |
 |---|---|
 | `IsSuccess` | `true` or `false` |
@@ -364,6 +372,7 @@ These need decisions before sign-off. **[OPEN]**
 | `Errors` | `null` on success, otherwise a list of `{ Code, Field, Message, SourceCode? }`. `Code` is a string. |
 
 ## 5.2 Error code catalogue
+
 | HTTP | Code | Meaning | PaymentStatus | PolicyStatus |
 |---|---|---|---|---|
 | 400 | `IDEMPOTENCY_KEY_REQUIRED` | Header missing | NOT_CHARGED | NOT_ISSUED |
@@ -387,6 +396,7 @@ These need decisions before sign-off. **[OPEN]**
 | 504 | `GATEWAY_TIMEOUT` | Outcome unknown. Retry with the same key, or check status. | unknown | unknown |
 
 ## 5.3 Transaction status endpoint
+
 | Item | Value |
 |---|---|
 | Endpoint | `GET /travel/v1/transactions/{TransactionId}` and `GET /travel/v1/transactions?idempotencyKey={key}` |

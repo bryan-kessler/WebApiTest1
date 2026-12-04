@@ -174,12 +174,33 @@ Issue routes they call.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Common headers (all endpoints)</strong> | Header | Value |
-|—|—| | <code>Accept</code> | <code>application/json</code> | |
-<code>Content-Type</code> | <code>application/json</code> | |
-<code>Token</code> | The Provider’s Starr API Key | |
-<code>Idempotency-Key</code> | Required. Client-generated UUID. See 2.1.
-|</p>
+<p><strong>Common headers (all endpoints)</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Header</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Accept</code></td>
+<td><code>application/json</code></td>
+</tr>
+<tr class="even">
+<td><code>Content-Type</code></td>
+<td><code>application/json</code></td>
+</tr>
+<tr class="odd">
+<td><code>Token</code></td>
+<td>The Provider’s Starr API Key</td>
+</tr>
+<tr class="even">
+<td><code>Idempotency-Key</code></td>
+<td>Required. Client-generated UUID. See 2.1.</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Invalid provider key:</strong> return
 <code>401 INVALID_API_KEY</code> (access denied). Responses carry
 <code>IsSuccess</code> only. <code>IsValid</code> and
@@ -314,27 +335,68 @@ key).</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Server behavior</strong> | Situation | Response | |—|—| |
-First request with this key | Process normally. Store the key and a hash
-of the request body. | | Same key, same body, original completed |
-Return the original response (same HTTP status and body). No second
-charge. Header <code>Idempotent-Replayed: true</code>. | | Same key,
-same body, original still processing |
-<code>409 REQUEST_IN_PROGRESS</code>, header
-<code>Retry-After: 2</code>. | | Same key, different body |
-<code>422 IDEMPOTENCY_KEY_REUSED</code>. Nothing is processed. | |
-Original failed before payment was attempted (auth, model validation) |
-Not stored as final. The client may retry with the same key. | |
-Original was an underwriting decline (<code>POLICY_DECLINED</code>) |
-Stored and replayed with the same <code>StarrReferenceId</code>. The
-client must change the data and use a new key. | | Original failed with
-a card decline | Stored and replayed. The client must use a new key. | |
-Original ended in 5xx or timeout | Outcome unknown. The client may retry
-with the same key. The server resumes or returns the stored outcome. | |
-Original ended in a reversed state | The stored failure is replayed. The
-client must use a new key. | | Original is in
-<code>REVERSAL_PENDING</code> | <code>409 REQUEST_IN_PROGRESS</code>
-until reversal completes, then the stored failure is replayed. |</p>
+<p><strong>Server behavior</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>First request with this key</td>
+<td>Process normally. Store the key and a hash of the request body.</td>
+</tr>
+<tr class="even">
+<td>Same key, same body, original completed</td>
+<td>Return the original response (same HTTP status and body). No second
+charge. Header <code>Idempotent-Replayed: true</code>.</td>
+</tr>
+<tr class="odd">
+<td>Same key, same body, original still processing</td>
+<td><code>409 REQUEST_IN_PROGRESS</code>, header
+<code>Retry-After: 2</code>.</td>
+</tr>
+<tr class="even">
+<td>Same key, different body</td>
+<td><code>422 IDEMPOTENCY_KEY_REUSED</code>. Nothing is processed.</td>
+</tr>
+<tr class="odd">
+<td>Original failed before payment was attempted (auth, model
+validation)</td>
+<td>Not stored as final. The client may retry with the same key.</td>
+</tr>
+<tr class="even">
+<td>Original was an underwriting decline
+(<code>POLICY_DECLINED</code>)</td>
+<td>Stored and replayed with the same <code>StarrReferenceId</code>. The
+client must change the data and use a new key.</td>
+</tr>
+<tr class="odd">
+<td>Original failed with a card decline</td>
+<td>Stored and replayed. The client must use a new key.</td>
+</tr>
+<tr class="even">
+<td>Original ended in 5xx or timeout</td>
+<td>Outcome unknown. The client may retry with the same key. The server
+resumes or returns the stored outcome.</td>
+</tr>
+<tr class="odd">
+<td>Original ended in a reversed state</td>
+<td>The stored failure is replayed. The client must use a new key.</td>
+</tr>
+<tr class="even">
+<td>Original is in <code>REVERSAL_PENDING</code></td>
+<td><code>409 REQUEST_IN_PROGRESS</code> until reversal completes, then
+the stored failure is replayed.</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Client guidance</strong> 1. Generate the key once per user
 action (click on “Pay”), before the first attempt, and persist it. 2.
 Retry on timeout, network error, <code>409 REQUEST_IN_PROGRESS</code>
@@ -372,13 +434,39 @@ payment.</p>
 </tbody>
 </table>
 <p>Details: <strong>[LINK]</strong> Starr Validate API document.</p>
-<p><strong>Starr behavior</strong> | Outcome | Saved in Starr? | Starr
-response | |—|—|—| | Field or model validation fails (missing field, bad
-format) | No | <code>400</code> with errors | | Underwriting rules fail
-(a true decline) | Yes. The Risk is saved, then
-<code>DeclineRisk</code>. | <code>400</code> with errors and
-<code>StarrReferenceId</code>, clearly marked as a decline | |
-Everything passes | No | <code>200</code>, no policy data |</p>
+<p><strong>Starr behavior</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Outcome</th>
+<th>Saved in Starr?</th>
+<th>Starr response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Field or model validation fails (missing field, bad format)</td>
+<td>No</td>
+<td><code>400</code> with errors</td>
+</tr>
+<tr class="even">
+<td>Underwriting rules fail (a true decline)</td>
+<td>Yes. The Risk is saved, then <code>DeclineRisk</code>.</td>
+<td><code>400</code> with errors and <code>StarrReferenceId</code>,
+clearly marked as a decline</td>
+</tr>
+<tr class="odd">
+<td>Everything passes</td>
+<td>No</td>
+<td><code>200</code>, no policy data</td>
+</tr>
+</tbody>
+</table>
 <p><strong>What counts as a decline:</strong> failures that reach
 underwriting, for example a state or destination country not offered, a
 departure date outside the allowed window, age, cost, Cuba rules, CFAR
@@ -388,20 +476,54 @@ returns a plain <code>400</code> with no save.</p>
 <p><strong>Quote validate:</strong> checks the quote exists and belongs
 to the calling Provider, is not expired, is not already issued, and
 passes underwriting. A decline marks the existing Risk declined.</p>
-<p><strong>How Solartis maps Starr’s result</strong> | Starr result |
-Solartis response | |—|—| | Invalid provider key |
-<code>401 INVALID_API_KEY</code> | | Plain <code>400</code>, no
-<code>StarrReferenceId</code> | <code>400 VALIDATION_FAILED</code>,
-per-field errors passed through | | <code>400</code> marked as a
-decline, with <code>StarrReferenceId</code> |
-<code>422 POLICY_DECLINED</code>, <code>IsDecline: true</code>,
-<code>StarrReferenceId</code> | | Quote not found, or not owned by the
-Provider | <code>404 QUOTE_NOT_FOUND</code> (not <code>403</code>, so
-existence is not leaked) | | Quote expired |
-<code>410 QUOTE_EXPIRED</code> | | Quote already issued |
-<code>409 QUOTE_ALREADY_ISSUED</code>, with existing
-<code>PolicyNumber</code>s | | Starr system error or timeout |
-<code>502 VALIDATION_UNAVAILABLE</code> |</p>
+<p><strong>How Solartis maps Starr’s result</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Starr result</th>
+<th>Solartis response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Invalid provider key</td>
+<td><code>401 INVALID_API_KEY</code></td>
+</tr>
+<tr class="even">
+<td>Plain <code>400</code>, no <code>StarrReferenceId</code></td>
+<td><code>400 VALIDATION_FAILED</code>, per-field errors passed
+through</td>
+</tr>
+<tr class="odd">
+<td><code>400</code> marked as a decline, with
+<code>StarrReferenceId</code></td>
+<td><code>422 POLICY_DECLINED</code>, <code>IsDecline: true</code>,
+<code>StarrReferenceId</code></td>
+</tr>
+<tr class="even">
+<td>Quote not found, or not owned by the Provider</td>
+<td><code>404 QUOTE_NOT_FOUND</code> (not <code>403</code>, so existence
+is not leaked)</td>
+</tr>
+<tr class="odd">
+<td>Quote expired</td>
+<td><code>410 QUOTE_EXPIRED</code></td>
+</tr>
+<tr class="even">
+<td>Quote already issued</td>
+<td><code>409 QUOTE_ALREADY_ISSUED</code>, with existing
+<code>PolicyNumber</code>s</td>
+</tr>
+<tr class="odd">
+<td>Starr system error or timeout</td>
+<td><code>502 VALIDATION_UNAVAILABLE</code></td>
+</tr>
+</tbody>
+</table>
 <p>Starr must return a machine-readable type or code for each case. A
 bare <code>400</code> is not enough. <strong>[OPEN]</strong></p>
 <p><strong>Premium Match check:</strong> Starr’s Validate response must
