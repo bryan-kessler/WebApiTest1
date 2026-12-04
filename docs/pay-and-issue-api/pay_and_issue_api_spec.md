@@ -1,12 +1,4 @@
-INTERNAL ONLY: DO NOT DISTRIBUTE EXTERNALLY
-
 # Starr Pay and Issue API
-
-> Restructured: Overview, then Success Path details, then Failure Path overview and details, then Reference.
-> Items marked **[OPEN]** are unresolved and listed in section 5.5.
-> Items marked **[LINK]** are placeholders for the external Starr documents.
-
----
 
 # 1. Overview
 
